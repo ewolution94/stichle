@@ -303,6 +303,8 @@
       {#if p.id === view.me}<small>{t('you')}</small>{/if}
       {#if p.id === view.host}<small>{t('host')}</small>{/if}
       {#if p.bot}<small class="rank"><BotRank level={p.level} label={t('bot')} />{t(`level_${p.level ?? 'journeyman'}`)}</small>{:else if !p.online}<small>{t('away')}</small>{/if}
+      <!-- A tap opens something here: your seal, or for the host the player's sheet (plans/text-like-controls.md). -->
+      {#if tappable}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>{/if}
     </svelte:element>
     {#if chair !== null && isHost && seated.length > 1}
       <!-- The grip: held to drag the seat, or the arrow keys (the player's sheet does it too). -->
@@ -351,6 +353,7 @@
         <div class="empty" role="listitem"><span class="chair display">{seated.length + i + 1}</span>{t('freeChair')}</div>
       {/each}
     </div>
+    <p class="hint">{isHost ? t('tapHintHost') : t('tapHint')}</p>
     <p class="hint" id="orderhint">{isHost ? t('orderHintHost') : t('orderHint')}</p>
     <div class="row">
       <!-- No "just watch" for whoever sits (the user, 2026-10-15: not needed); the host can still seat
@@ -663,6 +666,17 @@
   }
   .seat.lifted small {
     background: var(--paper-2);
+  }
+  .player .chev {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-left: -2px;
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .player small.rank {
     display: inline-flex;
