@@ -71,7 +71,7 @@ everyone at their own screen beside the call. Live at
 - **Seals:** Folio's emblems in their token theme (`<ewo-emblem>`, `<ewo-emblem-maker>`: colours,
   division, charge).
 - **Visit counts:** `/_e.js` and `/_e` are forwarded to Census over the shared Docker network
-  (`server/census.mjs`), adding only `X-Site: stichle`. Without `STICHLE_CENSUS` (local runs) the
+  (`vendor/ewo/server/census.mjs`), adding only `X-Site: stichle`. Without `STICHLE_CENSUS` (local runs) the
   forwarder answers with an empty beacon and counts nothing.
 
 ## Run it
@@ -109,7 +109,9 @@ This mirrors Schätzle, Vollmond, Kritzle and CDNMS:
 ## Project layout
 
 ```
-server/server.mjs         static files + security headers, wires the rest; no dependencies
+server/server.mjs         the game on Folio's shared server; no dependencies
+vendor/ewo/server/        that server: static files, security headers, health check, the Census and
+                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
 server/rules.mjs          Wizard's rules as a pure state machine (deal, trump, bids, tricks, score)
 server/bots.mjs           the bots' trump, bid and card, at three ranks
 tools/ladder.mjs          the ranks against each other: points per round, bids met, time per move
@@ -117,7 +119,6 @@ server/game.mjs           rooms, seats, rounds, pauses, the clock, bots and the 
                           view (no I/O; tested with a fake clock)
 server/api.mjs            the game over HTTP: JSON moves, the SSE stream
 server/avatar.mjs         a seal's three numbers
-server/census.mjs         forwards /_e.js and /_e to Census (visit counts)
 src/lib/deck.ts           the deck, drawn as SVG (Prägung)
 src/lib/table.ts          where seats and cards sit around the table
 src/lib/tilt.ts           a held card tilting with the phone, a finger or the mouse
