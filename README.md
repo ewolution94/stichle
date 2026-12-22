@@ -56,7 +56,7 @@ everyone at their own screen beside the call. Live at
 - **Hands never leak.** Each stream carries a view built for its page: your own hand, everyone's card
   counts, the trick on the table and the last one, never a finished trick from before (they lie face
   down, as at the table). Watchers see no hand at all. The tests and CI's smoke test check it.
-- **SSE down, JSON moves up** (`server/api.mjs`). Each page holds one `EventSource` with two named
+- **SSE down, JSON moves up** (`server/api.mjs`, on Folio's `vendor/ewo/server/room-api.mjs`). Each page holds one `EventSource` with two named
   event: `view` (the room as this page may see it). Everything else is a small POST with
   the seat's token in `x-stichle-token`.
 - **The deck is code** (`src/lib/deck.ts`): every card is drawn as SVG in the page, so its foil
@@ -111,13 +111,14 @@ This mirrors Schätzle, Vollmond, Kritzle and CDNMS:
 ```
 server/server.mjs         the game on Folio's shared server; no dependencies
 vendor/ewo/server/        that server: static files, security headers, health check, the Census and
-                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
+                          feedback forwarders, Dashboard's defaults, the shutdown, and the rooms over HTTP
+                          (room-api.mjs: JSON moves, the SSE stream). Change it in Folio
 server/rules.mjs          Wizard's rules as a pure state machine (deal, trump, bids, tricks, score)
 server/bots.mjs           the bots' trump, bid and card, at three ranks
 tools/ladder.mjs          the ranks against each other: points per round, bids met, time per move
 server/game.mjs           rooms, seats, rounds, pauses, the clock, bots and the absent, each page's
                           view (no I/O; tested with a fake clock)
-server/api.mjs            the game over HTTP: JSON moves, the SSE stream
+server/api.mjs            what the shared room API needs to know about Stichle: the lobby's choices, the token
 server/avatar.mjs         a seal's three numbers
 src/lib/deck.ts           the deck, drawn as SVG (Prägung)
 src/lib/table.ts          where seats and cards sit around the table
