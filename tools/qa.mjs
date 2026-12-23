@@ -296,6 +296,8 @@ async function act(p) {
   }
   if (phase === 'scored') {
     const next = p.page.getByRole('button', { name: /Weiter zu Runde|On to round/ });
+    // Pressed, and now waiting for the others: it says something else (asking for it waited 2 × 30 s).
+    if (!(await next.count())) return false;
     // Already pressed and on its way (Folio's waiting.js: aria-busy): a second press would wait on
     // the busy button until the round has moved on (Chromium does; WebKit lets it through).
     if ((await next.getAttribute('aria-busy').catch(() => null)) === 'true') return false;
@@ -319,7 +321,9 @@ async function act(p) {
     await p.page.waitForTimeout(120);
     // The second tap goes where the lifted card now is, as a person's would. A fixed 24 px up missed
     // a card tilted to the left and landed beside the hand, which drops the lift (2026-10-14).
-    const lifted = await p.page.locator('.hand .slot.lifted').first().boundingBox().catch(() => null);
+    // Not for long: a tap in a trick's pause lifts nothing, and Playwright's own 30 s of waiting looked
+    // like a stuck game (2026-12-23).
+    const lifted = await p.page.locator('.hand .slot.lifted').first().boundingBox({ timeout: 250 }).catch(() => null);
     if (lifted) await p.page.mouse.click(lifted.x + lifted.width / 2, lifted.y + lifted.height / 2);
     else await p.page.mouse.click(box.x, box.y - 24);
     return true;
