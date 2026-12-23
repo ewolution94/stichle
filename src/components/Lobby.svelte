@@ -509,6 +509,7 @@
 <style>
   .lobby {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     max-width: 520px;
     margin: 8px auto 0;

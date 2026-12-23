@@ -5,5 +5,18 @@
     "lang": { "family": true, "default": "de" },
     "sounds": { "family": true }
   },
-  "notices": []
+  "notices": [
+    {
+      "note": "Come back to a table on a slow connection and your chair and your hand are still yours.",
+      "title": { "en": "Your chair stays yours", "de": "Dein Platz bleibt deiner" },
+      "body": { "de": "Kommst du bei schlechtem Netz an den Tisch zurück, wartet dein Platz auf dich, samt deinen Karten." },
+      "href": "/"
+    },
+    {
+      "note": "Your stats and achievements stay complete, even with Stichle open in two tabs.",
+      "title": { "en": "Your stats stay complete", "de": "Deine Bilanz bleibt vollständig" },
+      "body": { "de": "Ist Stichle in zwei Tabs offen, geht keine Runde und kein Erfolg mehr verloren." },
+      "href": "/"
+    }
+  ]
 }

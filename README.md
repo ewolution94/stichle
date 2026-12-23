@@ -82,6 +82,7 @@ npm run dev          # http://localhost:6310, the game server included
 npm run check        # svelte-check / TypeScript
 npm test             # unit tests on fixed deals: the rules, the bots, the game, avatars, Census (Node 24+; CI runs these)
 npm run test:sim     # the simulated games: whole games by bots and random players, the ranks' order (local only)
+node ../folio/e2e/run.mjs   # in Chromium and WebKit, from tests/e2e/app.mjs (local only; needs Folio's checkout next door)
 npm run build && npm start   # production server on :8080 (or --port 6311)
 ```
 

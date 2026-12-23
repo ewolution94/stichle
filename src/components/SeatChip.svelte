@@ -56,7 +56,7 @@
 <div class="seat" class:active class:me class:compact class:narrow class:onboard={board} class:opens class:gone={game.gone[seat] || (player && !player.online)}>
   <div class="face">
     {#if player}<Avatar avatar={player.avatar} size={board ? 24 : compact || narrow ? 30 : 36} />{/if}
-    {#if dealer}<span class="dealer" title={t('dealer')} aria-label={t('dealer')}></span>{/if}
+    {#if dealer}<span class="dealer" role="img" title={t('dealer')} aria-label={t('dealer')}></span>{/if}
   </div>
   <div class="info">
     <span class="who">
@@ -69,9 +69,9 @@
       {:else if bidValue === null}
         <!-- Your own bid is asked in its panel above your seat: no "bidding …" here as well. -->
         {#if active && game.stage === 'bid' && !me}<span class="bid wait">{t('bidding')}</span>
-        {:else if game.bidIn[seat]}<span class="bid wait done" aria-label={t('bidDone')}>✓ {t('bidHidden')}</span>{/if}
+        {:else if game.bidIn[seat]}<span class="bid wait done" role="img" aria-label={t('bidDone')}>✓ {t('bidHidden')}</span>{/if}
       {:else}
-        <span class="bid" class:met class:over aria-label={t('bidWon', { bid: bidValue, won })}>
+        <span class="bid" class:met class:over role="img" aria-label={t('bidWon', { bid: bidValue, won })}>
           {#if pips <= 6}
             {#each { length: pips } as _, i (i)}<i class:on={i < won} class:extra={i >= bidValue}></i>{/each}
             {#if pips === 0}<b class="nil"></b>{/if}

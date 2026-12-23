@@ -46,9 +46,9 @@ export function setup(seed = 7) {
 }
 
 /** A page on the room's stream, keeping the latest view. */
-export function watch(games, code, playerId = null) {
+export function watch(games, code, key = null) {
   const page = { view: null };
-  page.close = games.subscribe(code, playerId, (event, data) => {
+  page.close = games.subscribe(code, key, (event, data) => {
     if (event === 'view') page.view = JSON.parse(data);
   });
   return page;
@@ -56,11 +56,14 @@ export function watch(games, code, playerId = null) {
 
 const NAMES = ['Ben', 'Lea', 'Mia', 'Jonas', 'Emre', 'Sofia'];
 
+/** A seat with its player's id beside it. */
+export const known = (games, seat) => ({ ...seat, id: games.view(seat.code, seat.player).me });
+
 /** A host and `others` more players, all on the stream and at the table, in that order. */
 export function room(games, others = 2) {
-  const host = games.create({ name: 'Anna', avatar: [1, 0, 0] });
+  const host = known(games, games.create({ name: 'Anna', avatar: [1, 0, 0] }));
   const seats = [host];
-  for (let i = 0; i < others; i++) seats.push(games.join(host.code, { name: NAMES[i] }));
+  for (let i = 0; i < others; i++) seats.push(known(games, games.join(host.code, { name: NAMES[i] })));
   const pages = seats.map((s) => watch(games, host.code, s.player));
   const act = (seat, action, body = {}) => games.act(host.code, seat.token, action, body);
   return { code: host.code, seats, pages, host, act };
@@ -70,5 +73,5 @@ export function room(games, others = 2) {
 export function turnOf(r) {
   const g = r.pages[0].view.game;
   const id = g.seats[g.turn];
-  return r.seats.findIndex((s) => s.player === id);
+  return r.seats.findIndex((s) => s.id === id);
 }

@@ -151,6 +151,9 @@
   }
   .more .btn {
     flex: 1 1 auto;
+    /* On the narrowest phones the English label takes two lines instead of leaving the screen. */
+    white-space: normal;
+    text-align: center;
   }
   .more svg {
     width: 18px;

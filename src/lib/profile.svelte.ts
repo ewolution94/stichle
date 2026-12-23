@@ -29,13 +29,36 @@ export const profile: PlayerRecord = $state(load());
 /** Achievements earned since the page last showed them (the toast takes them one by one). */
 export const fresh: { list: AchievementId[] } = $state({ list: [] });
 
+/** The last save was kept, so the storage holds the newest record, whichever tab wrote it. */
+let kept = true;
+
 export function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify($state.snapshot(profile)));
+    kept = true;
   } catch {
-    // not kept
+    kept = false;
   }
 }
+
+/**
+ * Another tab counted a round or chose a look: take its record over, or this tab's next save would
+ * write the old one back (2026-12-23). Also when the page comes back, for what it missed asleep.
+ */
+function sync() {
+  if (!kept) return;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (!raw) return;
+    Object.assign(profile, cleanRecord(raw));
+    applyLook();
+  } catch {
+    // blocked, or damaged: this tab's own record stays
+  }
+}
+addEventListener('storage', (e) => e.key === KEY && sync());
+addEventListener('pageshow', (e) => e.persisted && sync());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && sync());
 
 /** After counting something: keep it, and queue what it earned for the toast. */
 export function counted(ids: AchievementId[]) {
@@ -70,14 +93,15 @@ export function exportCode() {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Takes a pasted code; false if it isn't one. The pasted record replaces this device's. */
+/** Takes a pasted code; false if it isn't one. The pasted record replaces this device's, but for what
+ *  this device has counted already: the game on the table mustn't count again. */
 export function importCode(code: string) {
   try {
     const b64 = code.trim().replace(/-/g, '+').replace(/_/g, '/');
     const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     if (!raw || raw.v !== 1) return false;
-    Object.assign(profile, cleanRecord(raw));
+    Object.assign(profile, cleanRecord(raw), { counted: [...profile.counted] });
     save();
     applyLook();
     return true;

@@ -372,7 +372,7 @@
           <div class="desk-tile tile">
             <SeatChip {game} {seat} player={playerAt(seat)} me={seat === mine} board rank />
             {#if seat !== mine && game.foreheads?.[seat]}
-              <span class="tile-brow" aria-label={t('foreheadOf', { name: playerAt(seat)?.name ?? '', card: nameOf(fromId(game.foreheads[seat]), i18n.lang) })}><Card id={game.foreheads[seat]} /></span>
+              <span class="tile-brow" role="img" aria-label={t('foreheadOf', { name: playerAt(seat)?.name ?? '', card: nameOf(fromId(game.foreheads[seat]), i18n.lang) })}><Card id={game.foreheads[seat]} /></span>
             {/if}
           </div>
         {/each}
@@ -388,7 +388,7 @@
               <div class="desk-under">
                 <BidCoins bid={game.bids[spot.seat]} won={game.won[spot.seat] ?? 0} bidding={game.stage === 'bid' && game.waiting.includes(spot.seat)} hidden={game.bidIn[spot.seat] && game.bids[spot.seat] === null} />
                 {#if game.foreheads?.[spot.seat]}
-                  <span class="desk-brow" aria-label={t('foreheadOf', { name: playerAt(spot.seat)?.name ?? '', card: nameOf(fromId(game.foreheads[spot.seat]), i18n.lang) })}><Card id={game.foreheads[spot.seat]} /></span>
+                  <span class="desk-brow" role="img" aria-label={t('foreheadOf', { name: playerAt(spot.seat)?.name ?? '', card: nameOf(fromId(game.foreheads[spot.seat]), i18n.lang) })}><Card id={game.foreheads[spot.seat]} /></span>
                 {/if}
               </div>
             </div>
@@ -492,7 +492,7 @@
         <div class="tile">
           <SeatChip {game} {seat} player={playerAt(seat)} me={seat === mine} board />
           {#if seat !== mine && game.foreheads?.[seat]}
-            <span class="tile-brow" aria-label={t('foreheadOf', { name: playerAt(seat)?.name ?? '', card: nameOf(fromId(game.foreheads[seat]), i18n.lang) })}><Card id={game.foreheads[seat]} /></span>
+            <span class="tile-brow" role="img" aria-label={t('foreheadOf', { name: playerAt(seat)?.name ?? '', card: nameOf(fromId(game.foreheads[seat]), i18n.lang) })}><Card id={game.foreheads[seat]} /></span>
           {/if}
         </div>
       {/each}
@@ -505,7 +505,7 @@
     {#each spots as spot (spot.seat)}
       <div class="spot" style:left="{spot.x}px" style:top="{spot.y}px" style:--w="{spot.w}px">
         <SeatChip {game} seat={spot.seat} player={playerAt(spot.seat)} narrow={spot.narrow} />
-        <span class="held" aria-label={game.foreheads?.[spot.seat] ? t('foreheadOf', { name: playerAt(spot.seat)?.name ?? '', card: nameOf(fromId(game.foreheads[spot.seat]), i18n.lang) }) : t('cardsLeft', { n: game.counts[spot.seat] })}>
+        <span class="held" role="img" aria-label={game.foreheads?.[spot.seat] ? t('foreheadOf', { name: playerAt(spot.seat)?.name ?? '', card: nameOf(fromId(game.foreheads[spot.seat]), i18n.lang) }) : t('cardsLeft', { n: game.counts[spot.seat] })}>
           {#if game.foreheads?.[spot.seat]}
             <!-- The forehead round: their card held up for everyone else to see, over the felt. -->
             <span class="brow"><Card id={game.foreheads[spot.seat]} /></span>

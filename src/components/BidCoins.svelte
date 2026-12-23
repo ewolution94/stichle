@@ -13,9 +13,10 @@
   const coins = $derived(bid === null ? [] : Array.from({ length: Math.max(bid, won) }, (_, i) => (i < Math.min(bid, won) ? 'won' : i < bid ? 'open' : 'over')));
   /** More than six would crowd the count (and a second row would move the table): then one coin. */
   const MAX = 6;
+  const says = $derived(bid === null ? (hidden ? t('bidDone') : bidding ? t('bidding') : '') : t('bidWon', { bid, won }));
 </script>
 
-<span class="coins" aria-label={bid === null ? (hidden ? t('bidDone') : bidding ? t('bidding') : '') : t('bidWon', { bid, won })}>
+<span class="coins" role={says ? 'img' : undefined} aria-label={says || undefined}>
   {#if bid === null}
     {#if hidden}<i class="coin back"></i>{:else if bidding}<span class="dots">…</span>{/if}
   {:else}

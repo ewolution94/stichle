@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AWAY_MS, GameError, ROUND_WAIT, TRICK_PAUSE, TRICK_PAUSE_FAST } from '../server/game.mjs';
-import { room, setup, turnOf, watch } from './helpers.mjs';
+import { known, room, setup, turnOf, watch } from './helpers.mjs';
 
 // The room around the rules (server/rules.mjs has its own tests): seats, the flow of rounds, what
 // each page may see, the bots and the absent, and the host's moves.
@@ -37,13 +37,13 @@ test('a new table seats its host; joiners sit down until six, then watch', () =>
   const { games } = setup();
   const r = room(games, 5);
   assert.equal(r.pages[0].view.order.length, 6);
-  const seventh = games.join(r.code, { name: 'Zoe' });
+  const seventh = known(games, games.join(r.code, { name: 'Zoe' }));
   const page = watch(games, r.code, seventh.player);
-  assert.equal(page.view.order.includes(seventh.player), false);
+  assert.equal(page.view.order.includes(seventh.id), false);
   assert.equal(code(() => games.act(r.code, seventh.token, 'sit', { seated: true })), 'table-full');
   r.act(r.seats[5], 'sit', { seated: false });
   games.act(r.code, seventh.token, 'sit', { seated: true });
-  assert.ok(page.view.order.includes(seventh.player));
+  assert.ok(page.view.order.includes(seventh.id));
 });
 
 test('it takes three at the table to deal; bots fill chairs', () => {
@@ -88,14 +88,14 @@ test("bots' ranks: the table's for every bot and each new one, a bot's own from 
 test("a hand reaches only its own page; others, watchers and the big screen see how many", () => {
   const { games } = setup(3);
   const r = room(games, 2);
-  const watcher = games.join(r.code, { name: 'Zoe' });
-  r.act(r.host, 'move', { player: watcher.player, seated: false });
+  const watcher = known(games, games.join(r.code, { name: 'Zoe' }));
+  r.act(r.host, 'move', { player: watcher.id, seated: false });
   const zoe = watch(games, r.code, watcher.player);
   const screen = watch(games, r.code);
   r.act(r.host, 'start');
   for (const [i, page] of r.pages.entries()) {
     const g = page.view.game;
-    const mine = g.seats.indexOf(r.seats[i].player);
+    const mine = g.seats.indexOf(r.seats[i].id);
     assert.equal(g.hand.length, 1);
     assert.deepEqual(g.counts, [1, 1, 1]);
     // Nobody else's cards anywhere in this page's stream.
@@ -209,7 +209,7 @@ test('a seat whose player left is played by the bot; the host is handed on', () 
   const r = room(games, 2);
   r.act(r.host, 'start');
   r.act(r.host, 'leave');
-  assert.equal(r.pages[1].view.host, r.seats[1].player);
+  assert.equal(r.pages[1].view.host, r.seats[1].id);
   assert.ok(r.pages[1].view.game.gone.some(Boolean));
   let guard = 0;
   // Only Ben and Lea move; Anna's seat plays itself.
@@ -221,7 +221,7 @@ test('a seat whose player left is played by the bot; the host is handed on', () 
       continue;
     }
     const at = g.seats[g.turn];
-    const who = r.seats.findIndex((s) => s.player === at);
+    const who = r.seats.findIndex((s) => s.id === at);
     if (who > 0 && g.stage !== 'done' && clock.now() >= g.holdUntil) move(r);
     else clock.advance(1000);
   }
@@ -237,7 +237,7 @@ test('the host ends a game early; again at the same table, or back to the lobby'
   const v = r.pages[0].view;
   assert.equal(v.phase, 'final');
   assert.equal(v.game.ended, 'stopped');
-  assert.equal(v.game.stoppedBy, r.host.player);
+  assert.equal(v.game.stoppedBy, r.host.id);
   // Hands stay private, even at the end.
   assert.equal(r.pages[1].view.game.hand, null);
   r.act(r.host, 'rematch');
@@ -290,7 +290,7 @@ test('the host puts the seats in their own order; the others cannot', () => {
 function pickIfAsked(r) {
   const g = r.pages[0].view.game;
   if (g.stage !== 'trump') return;
-  const dealer = r.seats.findIndex((s) => s.player === g.seats[g.dealer]);
+  const dealer = r.seats.findIndex((s) => s.id === g.seats[g.dealer]);
   r.act(r.seats[dealer], 'trump', { suit: 'earth' });
 }
 
@@ -305,7 +305,7 @@ test('secret bids: everyone bids at once; no page sees another bid until all are
   assert.equal(g.waiting.length, 3);
   // Lea bids first, out of the old turn order.
   r.act(r.seats[2], 'bid', { n: 1 });
-  const lea = g.seats.indexOf(r.seats[2].player);
+  const lea = g.seats.indexOf(r.seats[2].id);
   assert.equal(r.pages[2].view.game.bids[lea], 1);
   assert.equal(r.pages[0].view.game.bids[lea], null);
   assert.equal(r.pages[1].view.game.bids[lea], null);
@@ -327,10 +327,10 @@ test('secret bids with bots: the bots bid on their own and the round goes on', (
   r.act(r.host, 'settings', { bidding: 'secret' });
   r.act(r.host, 'start');
   const g0 = r.pages[0].view.game;
-  if (g0.stage === 'trump' && g0.seats[g0.dealer] === r.host.player) r.act(r.host, 'trump', { suit: 'air' });
+  if (g0.stage === 'trump' && g0.seats[g0.dealer] === r.host.id) r.act(r.host, 'trump', { suit: 'air' });
   clock.advance(5000);
   const g = r.pages[0].view.game;
-  const me = g.seats.indexOf(r.host.player);
+  const me = g.seats.indexOf(r.host.id);
   assert.equal(g.stage, 'bid');
   assert.deepEqual(g.waiting, [me]);
   r.act(r.host, 'bid', { n: 0 });
@@ -349,7 +349,7 @@ test("mustn't add up: only the dealer's page is told the one bid it mayn't make,
   }
   const g = r.pages[0].view.game;
   const dealer = turnOf(r);
-  assert.equal(g.seats[g.dealer], r.seats[dealer].player);
+  assert.equal(g.seats[g.dealer], r.seats[dealer].id);
   assert.equal(r.pages[dealer].view.game.forbidden, 1);
   for (const [i, page] of r.pages.entries()) if (i !== dealer) assert.equal(page.view.game.forbidden, null);
   assert.equal(code(() => r.act(r.seats[dealer], 'bid', { n: 1 })), 'uneven');
@@ -416,7 +416,7 @@ test('the forehead round: your own card reaches your page only as its back; the 
   assert.equal(r.pages[0].view.game.forehead, true);
   for (const [i, page] of r.pages.entries()) {
     const g = page.view.game;
-    const me = g.seats.indexOf(r.seats[i].player);
+    const me = g.seats.indexOf(r.seats[i].id);
     assert.deepEqual(g.hand, ['back']);
     assert.equal(g.foreheads[me], null);
     g.foreheads.forEach((card, seat) => seat !== me && assert.match(card, /^(?:[zn]-\w+|\w+-\d+)$/));
@@ -426,7 +426,7 @@ test('the forehead round: your own card reaches your page only as its back; the 
   }
   assert.equal(screen.view.game.foreheads, null);
   // Bid and play blind: "back" plays the one card you hold, and the trick shows what it was.
-  const before = r.pages.map((page, i) => r.pages[(i + 1) % 3].view.game.foreheads[page.view.game.seats.indexOf(r.seats[i].player)]);
+  const before = r.pages.map((page, i) => r.pages[(i + 1) % 3].view.game.foreheads[page.view.game.seats.indexOf(r.seats[i].id)]);
   while (r.pages[0].view.game.stage !== 'play') move(r);
   for (let i = 0; i < 3; i++) {
     const g = r.pages[turnOf(r)].view.game;

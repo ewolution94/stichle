@@ -45,7 +45,7 @@ test('bots play whole games with a human who always passes the move on, to the f
     let guard = 0;
     while (r.pages[0].view.phase === 'play' && guard++ < 20000) {
       const g = r.pages[0].view.game;
-      const me = g.seats.indexOf(r.host.player);
+      const me = g.seats.indexOf(r.host.id);
       if (g.phase === 'scored') r.act(r.host, 'next');
       else if (g.phase === 'round' && g.stage !== 'done' && g.turn === me) {
         if (g.stage === 'trump') r.act(r.host, 'trump', { suit: 'air' });
@@ -75,7 +75,7 @@ function playToFinal(r, clock) {
   let guard = 0;
   while (r.pages[0].view.phase === 'play' && guard++ < 20000) {
     const g = r.pages[0].view.game;
-    const me = g.seats.indexOf(r.host.player);
+    const me = g.seats.indexOf(r.host.id);
     if (g.phase === 'scored') r.act(r.host, 'next');
     else if (g.phase === 'round' && g.stage !== 'done' && g.turn === me) {
       if (g.stage === 'trump') r.act(r.host, 'trump', { suit: 'air' });
