@@ -144,6 +144,23 @@ export default {
   sameWords: /^Benedikt der Gro$/,
   skip: { 'blocked storage': 'a chair lives in the storage, so tables ask for a name again; own test below' },
   tests: {
+    'nobody else’s stream shows a hand': async (t) => {
+      const tb = await table(t.base, { people: ['Anna', 'Ben', 'Cem'], start: true });
+      const page = await at(t, tb, 1);
+      await page.locator(HAND).first().waitFor();
+      // Ben's page knows every player's id. None of them opens that player's cards.
+      const seen = await page.evaluate(async (code) => {
+        const view = (q) => new Promise((done) => {
+          const es = new EventSource(`/api/rooms/${code}/events${q}`);
+          es.addEventListener('view', (e) => (es.close(), done(JSON.parse(e.data))));
+        });
+        const ids = (await view('')).players.map((p) => p.id);
+        const out = [];
+        for (const id of ids) out.push((await view(`?p=${encodeURIComponent(id)}`)).game.hand);
+        return out;
+      }, tb.code);
+      assert.deepEqual(seen, [null, null, null]);
+    },
     'a new table, two bots, a round': async (t) => {
       const page = await t.page(t.PHONE);
       await t.open(page, { path: '/', ready: '.home h1' });

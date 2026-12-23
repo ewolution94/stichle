@@ -55,7 +55,8 @@ everyone at their own screen beside the call. Live at
   forgotten after half an hour.
 - **Hands never leak.** Each stream carries a view built for its page: your own hand, everyone's card
   counts, the trick on the table and the last one, never a finished trick from before (they lie face
-  down, as at the table). Watchers see no hand at all. The tests and CI's smoke test check it.
+  down, as at the table). Watchers see no hand at all. A stream opens only with
+  the seat's own key, never with a player's public id. The tests and CI's smoke test check it.
 - **SSE down, JSON moves up** (`server/api.mjs`, on Folio's `vendor/ewo/server/room-api.mjs`). Each page holds one `EventSource` with two named
   event: `view` (the room as this page may see it). Everything else is a small POST with
   the seat's token in `x-stichle-token`.
