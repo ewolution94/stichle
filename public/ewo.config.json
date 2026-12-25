@@ -6,6 +6,7 @@
     "sounds": { "family": true }
   },
   "notices": [
+    {"note": "A double tap on “End the game” only asks: the game goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet keine Partie"}, "body": {"de": "Ein Doppeltipp auf „Partie beenden“ fragt nur noch nach: Die Partie läuft weiter, bis du Ja sagst."}, "href": "/"},
     {
       "note": "Come back to a table on a slow connection and your chair and your hand are still yours.",
       "title": { "en": "Your chair stays yours", "de": "Dein Platz bleibt deiner" },
