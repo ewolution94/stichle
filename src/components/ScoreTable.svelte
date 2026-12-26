@@ -107,7 +107,7 @@
     color: var(--mute);
   }
   td small.met {
-    color: var(--earth);
+    color: var(--good);
   }
   td small.miss {
     color: var(--fire);

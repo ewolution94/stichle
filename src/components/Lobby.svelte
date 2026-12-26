@@ -302,7 +302,7 @@
       <span class="name">{p.name}</span>
       {#if p.id === view.me}<small>{t('you')}</small>{/if}
       {#if p.id === view.host}<small>{t('host')}</small>{/if}
-      {#if p.bot}<small class="rank"><BotRank level={p.level} label={t('bot')} />{t(`level_${p.level ?? 'journeyman'}`)}</small>{:else if !p.online}<small>{t('away')}</small>{/if}
+      {#if p.bot}<small class="rank"><BotRank level={p.level} label={t('bot')} /><span class="word">{t(`level_${p.level ?? 'journeyman'}`)}</span></small>{:else if !p.online}<small>{t('away')}</small>{/if}
       <!-- A tap opens something here: your seal, or for the host the player's sheet (plans/text-like-controls.md). -->
       {#if tappable}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>{/if}
     </svelte:element>
@@ -684,6 +684,17 @@
     align-items: center;
     gap: 6px;
   }
+  /* On a phone the rank as its lozenges alone, so the names stay readable (as in Skibbo). */
+  @media (max-width: 479px) {
+    .rank .word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
   .chair {
     width: 22px;
     font-size: 15px;
@@ -695,7 +706,6 @@
     font-weight: 500;
     box-shadow: inset 0 0 0 1.5px var(--line);
     border-radius: 999px;
-    opacity: 0.8;
   }
   .row {
     display: flex;
