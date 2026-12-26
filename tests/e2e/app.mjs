@@ -112,14 +112,15 @@ export default {
     for (const tb of [lobby, play, end]) for (const [k, v] of Object.entries(chair(tb.seats[0]))) this.seed[k] = v;
     return { lobby, empty, play, end };
   },
+  align: ['.bar', 'main'],
   pages: [
     { name: 'home', path: '/', ready: '.home h1' },
     { name: 'join', path: (d) => `/${d.empty.code}`, ready: '.join h1', offline: false },
     { name: 'lobby', path: (d) => `/${d.lobby.code}`, ready: '.lobby [data-seat]', offline: false },
-    { name: 'table', path: (d) => `/${d.play.code}`, ready: '.hand .slot', offline: false },
+    { name: 'table', align: 'the table fills the screen', path: (d) => `/${d.play.code}`, ready: '.hand .slot', offline: false },
     { name: 'the end', path: (d) => `/${d.end.code}`, ready: '.final .standings li', offline: false },
-    { name: 'big screen', path: (d) => `/${d.play.code}/screen`, ready: '.screen .seat', offline: false },
-    { name: 'big screen, lobby', path: (d) => `/${d.lobby.code}/screen`, ready: '.screen .chairs li', offline: false },
+    { name: 'big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.play.code}/screen`, ready: '.screen .seat', offline: false },
+    { name: 'big screen, lobby', align: 'a big screen, read from across the room', path: (d) => `/${d.lobby.code}/screen`, ready: '.screen .chairs li', offline: false },
   ],
   storage: [
     {

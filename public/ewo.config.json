@@ -6,6 +6,7 @@
     "sounds": { "family": true }
   },
   "notices": [
+    {"note": "The big screen shows the lobby and the results centred and larger.", "title": {"en": "A clearer big screen", "de": "Der große Bildschirm ist klarer"}, "body": {"de": "Auf dem großen Bildschirm stehen Lobby und Ergebnis jetzt in der Mitte und sind auch von hinten gut zu lesen."}, "href": "/"},
     {"note": "On a phone, the lobby shows the bots’ whole names.", "title": {"en": "Bots with their whole names", "de": "Bots mit ganzem Namen"}, "body": {"de": "Auf dem Handy war in der Lobby neben dem Rang kaum Platz für den Namen. Jetzt zeigen drei Rauten den Rang, das Wort steht auf dem Blatt des Bots."}, "href": "/"},
     {"note": "A double tap on “End the game” only asks: the game goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet keine Partie"}, "body": {"de": "Ein Doppeltipp auf „Partie beenden“ fragt nur noch nach: Die Partie läuft weiter, bis du Ja sagst."}, "href": "/"},
     {

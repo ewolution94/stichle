@@ -351,4 +351,21 @@
     min-height: 0;
     overflow: auto;
   }
+
+  /* The lobby stands in the middle of the screen, and everything read from across the room grows with it. */
+  .lobby,
+  .end {
+    align-content: center;
+  }
+  @media (min-width: 1600px) and (min-height: 1100px) {
+    .top,
+    .lobby,
+    .end,
+    .pad {
+      zoom: 1.4;
+    }
+    .end .pad {
+      zoom: 1;
+    }
+  }
 </style>
