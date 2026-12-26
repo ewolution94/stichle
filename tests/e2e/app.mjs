@@ -119,8 +119,8 @@ export default {
     { name: 'lobby', path: (d) => `/${d.lobby.code}`, ready: '.lobby [data-seat]', offline: false },
     { name: 'table', align: 'the table fills the screen', path: (d) => `/${d.play.code}`, ready: '.hand .slot', offline: false },
     { name: 'the end', path: (d) => `/${d.end.code}`, ready: '.final .standings li', offline: false },
-    { name: 'big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.play.code}/screen`, ready: '.screen .seat', offline: false },
-    { name: 'big screen, lobby', align: 'a big screen, read from across the room', path: (d) => `/${d.lobby.code}/screen`, ready: '.screen .chairs li', offline: false },
+    { name: 'big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.play.code}/screen`, ready: '.screen .seat, .small .code', offline: false },
+    { name: 'big screen, lobby', align: 'a big screen, read from across the room', path: (d) => `/${d.lobby.code}/screen`, ready: '.screen .chairs li, .small .code', offline: false },
   ],
   storage: [
     {
@@ -147,6 +147,34 @@ export default {
   sameWords: /^Benedikt der Gro$/,
   skip: { 'blocked storage': 'a chair lives in the storage, so tables ask for a name again; own test below' },
   tests: {
+    'on a wide screen the lobby stands in two columns, Start in sight': async (t) => {
+      const page = await t.page({ viewport: { width: 1440, height: 900 } });
+      await page.goto(`${t.base}/${t.data.lobby.code}`);
+      const box = (selector) => page.locator(`.lobby ${selector}`).boundingBox();
+      await page.locator('.lobby .go .btn').waitFor();
+      const [seats, setup, start] = [await box('.seats'), await box('.setup'), await box('.go .btn')];
+      assert.ok(setup.x >= seats.x + seats.width, 'the settings stand beside the table');
+      assert.ok(start.y + start.height <= 900, `Start ends at ${start.y + start.height} px`);
+      await page.setViewportSize({ width: 1099, height: 900 });
+      assert.equal((await box('.setup')).x, (await box('.seats')).x, 'one column below 1100 px');
+    },
+    'the big screen on a phone says where it belongs, and leads back': async (t) => {
+      const page = await t.page({ viewport: { width: 390, height: 844 } });
+      const asked = [];
+      page.on('request', (r) => r.url().includes('/events') && asked.push(r.url()));
+      await page.goto(`${t.base}/${t.data.lobby.code}/screen`);
+      await page.locator('.small .code').waitFor();
+      assert.equal(await page.locator('.small .code').innerText(), t.data.lobby.code);
+      assert.equal(await page.locator('.screen').count(), 0);
+      assert.deepEqual(asked, [], 'no live connection for a page that only points elsewhere');
+      // On a bigger window it's the big screen again, and the other way round.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.locator('.screen .chairs li').first().waitFor();
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.locator('.small .btn').click();
+      await page.locator('.join h1, .lobby').first().waitFor();
+      assert.equal(new URL(page.url()).pathname, `/${t.data.lobby.code}`);
+    },
     'nobody else’s stream shows a hand': async (t) => {
       const tb = await table(t.base, { people: ['Anna', 'Ben', 'Cem'], start: true });
       const page = await at(t, tb, 1);

@@ -266,7 +266,7 @@
     font: 700 clamp(22px, 2.4vw, 40px) / 1.1 var(--display);
   }
   .qr {
-    width: min(42vh, 360px);
+    width: min(42vh, 360px, 100%);
   }
   h2 {
     margin: 0;

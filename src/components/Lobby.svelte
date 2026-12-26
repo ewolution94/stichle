@@ -514,6 +514,22 @@
     max-width: 520px;
     margin: 8px auto 0;
   }
+  /* A wide screen: the table and its players on the left, the settings on the right. The last row takes
+     what the settings are taller by, so the left column keeps its spacing. */
+  @media (min-width: 1100px) {
+    .lobby {
+      grid-template: auto auto auto 1fr / repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+      align-items: start;
+      max-width: none;
+    }
+    .lobby > * {
+      grid-column: 1;
+    }
+    .lobby > .setup {
+      grid-area: 1 / 2 / span 4;
+    }
+  }
   .roomcard,
   .seats,
   .setup {

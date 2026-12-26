@@ -6,6 +6,8 @@
     "sounds": { "family": true }
   },
   "notices": [
+    {"note": "On a wide screen, the lobby shows the table and its settings side by side.", "title": {"en": "The lobby at a glance", "de": "Die Lobby auf einen Blick"}, "body": {"de": "Auf einem breiten Bildschirm stehen der Tisch und die Einstellungen jetzt nebeneinander, und Start ist ohne Scrollen da."}, "href": "/"},
+    {"note": "The big screen's link, opened on a phone, tells you to open it on a bigger screen.", "title": {"en": "Big screen, small phone", "de": "Großer Bildschirm, kleines Handy"}, "body": {"de": "Öffnest du ihn auf dem Handy, stehen dort jetzt der Code, die Adresse und der Weg zurück zum Tisch."}, "href": "/"},
     {"note": "The big screen shows the lobby and the results centred and larger.", "title": {"en": "A clearer big screen", "de": "Der große Bildschirm ist klarer"}, "body": {"de": "Auf dem großen Bildschirm stehen Lobby und Ergebnis jetzt in der Mitte und sind auch von hinten gut zu lesen."}, "href": "/"},
     {"note": "On a phone, the lobby shows the bots’ whole names.", "title": {"en": "Bots with their whole names", "de": "Bots mit ganzem Namen"}, "body": {"de": "Auf dem Handy war in der Lobby neben dem Rang kaum Platz für den Namen. Jetzt zeigen drei Rauten den Rang, das Wort steht auf dem Blatt des Bots."}, "href": "/"},
     {"note": "A double tap on “End the game” only asks: the game goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet keine Partie"}, "body": {"de": "Ein Doppeltipp auf „Partie beenden“ fragt nur noch nach: Die Partie läuft weiter, bis du Ja sagst."}, "href": "/"},

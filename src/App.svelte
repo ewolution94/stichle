@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { api, ApiError, CODE, type Seat } from './lib/api';
   import { Room } from './lib/room.svelte';
   import { forgetSeat, saveName, savedSeat, saveSeat } from './lib/session';
@@ -10,6 +11,7 @@
   import Game from './components/Game.svelte';
   import Footer from './components/Footer.svelte';
   import Screen from './components/Screen.svelte';
+  import ScreenSmall from './components/ScreenSmall.svelte';
   import Collection from './components/Collection.svelte';
   import Guide from './components/Guide.svelte';
   import Earned from './components/Earned.svelte';
@@ -19,6 +21,8 @@
   let path = $state(location.pathname);
   const code = $derived(codeFrom(path));
   const screenCode = $derived(screenFrom(path));
+  /** A phone, upright or on its side: the big screen doesn't fit (the lobby hides its link there too). */
+  const small = new MediaQuery('(max-width: 699px), (max-height: 499px)');
   let room: Room | null = $state.raw(null);
   /** Arriving at a room with a saved seat: reclaiming it before anything shows. */
   let reclaiming = $state(false);
@@ -130,7 +134,7 @@
   });
 </script>
 
-{#if screenCode}
+{#if screenCode && !small.current}
   {#key screenCode}
     <Screen code={screenCode} />
   {/key}
@@ -139,7 +143,9 @@
 {#if !playing}<Bar code={room ? room.code : null} />{/if}
 
 <main>
-  {#if room}
+  {#if screenCode}
+    <ScreenSmall code={screenCode} onback={() => go(`/${screenCode}`)} />
+  {:else if room}
     <Game {room} onleave={leaveRoom} onrejoin={rejoin} />
   {:else if code}
     {#if !reclaiming}
